@@ -11,6 +11,15 @@ function Show-Warning([string]$Message) {
     [void][Windows.Forms.MessageBox]::Show($Message, (Get-Text).title, 'OK', 'Warning')
 }
 
+function Show-Status([string]$Message) {
+    <#
+    .SYNOPSIS
+        Shows a message in the status line and lets the window repaint, so long steps never look frozen.
+    #>
+    $script:ui.status.Text = $Message
+    [Windows.Forms.Application]::DoEvents()
+}
+
 function Set-UiLanguage {
     <#
     .SYNOPSIS
@@ -18,7 +27,8 @@ function Set-UiLanguage {
     #>
     $ui = $script:ui; $text = Get-Text
     $ui.form.Text = $text.title; $ui.langLbl.Text = $text.lang
-    $ui.tabPP.Text = $text.tabPP; $ui.tabRC.Text = $text.tabRC
+    $ui.tabPP.Text = $text.tabPP; $ui.tabRC.Text = $text.tabRC; $ui.tabDNI.Text = $text.tabDNI
+    $ui.lNif.Text = $text.nif; $ui.lSup.Text = $text.support; $ui.lOwn.Text = $text.ownRC; $ui.findDNI.Text = $text.find
     $ui.lProv.Text = $text.prov; $ui.lMun.Text = $text.mun; $ui.lPol.Text = $text.pol; $ui.lPar.Text = $text.par; $ui.lRC.Text = $text.rc
     $ui.addPP.Text = $text.add; $ui.addRC.Text = $text.add; $ui.remove.Text = $text.remove; $ui.edit.Text = $text.edit
     $ui.folderLbl.Text = $text.folder; $ui.change.Text = $text.change; $ui.download.Text = $text.download
@@ -127,10 +137,14 @@ function Hide-ConsoleWindow {
     if ([ConsoleWindow]::GetConsoleProcessList((New-Object uint32[] 8), 8) -le 1) { [void][ConsoleWindow]::ShowWindow($handle, 0) }
 }
 
-function Start-UiDownload {
+function Start-UiDownload([switch]$Quiet) {
     <#
     .SYNOPSIS
         Runs the download for the whole list, then reports the outcome and offers to open the results folder.
+    .PARAMETER Quiet
+        Skips the final question (used by the test shortcut); the outcome still shows in the status line.
+    .NOTES
+        When a holder is logged in, their Sede documents are downloaded too, into the same results folder.
     #>
     $ui = $script:ui; $text = Get-Text
     if ($ui.lv.Items.Count -eq 0) { Show-Warning $text.errEmpty; return }
@@ -140,12 +154,13 @@ function Start-UiDownload {
     $ui.bar.Maximum = $requests.Count; $ui.bar.Value = 0
     $result = $null
     Set-Busy $true
-    try { $result = Invoke-Download $requests $folder $text { param($completed, $total, $stage) Update-Progress $completed $total $stage } }
-    catch { Show-Warning $_.Exception.Message }
+    try { $result = Invoke-Download $requests $folder $text { param($completed, $total, $stage) Update-Progress $completed $total $stage } $script:State.Holder }
+    catch { Write-Log "Download aborted: $($_.Exception.Message)"; Show-Warning $_.Exception.Message }
     finally { Set-Busy $false }
     if (-not $result) { return }
     $summary = $text.done -f $result.Ok, $result.Bad
     $ui.bar.Value = $requests.Count; $ui.status.Text = $summary
+    if ($Quiet) { return }
     $answer = [Windows.Forms.MessageBox]::Show("$summary`n`n$($text.openq)", $text.title, 'YesNo', 'Information')
     if ($answer -eq 'Yes') { Start-Process explorer.exe $result.Dir }
 }

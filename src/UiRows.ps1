@@ -117,25 +117,6 @@ function Add-ReferenceRow {
     Complete-RowAddition $item
 }
 
-function Import-LocalTestData {
-    <#
-    .SYNOPSIS
-        Developer shortcut (Ctrl+T): fills the list from test-properties.local.txt next to the script.
-    .DESCRIPTION
-        One parcel per line as Province;Municipality;Polygon;Parcel. The file is git-ignored and does nothing when absent.
-    #>
-    $path = Join-Path $script:Config.RootDir 'test-properties.local.txt'
-    if (-not (Test-Path $path)) { return }
-    foreach ($line in Get-Content $path -Encoding UTF8) {
-        $field = @($line.Split(';') | ForEach-Object { $_.Trim() })
-        if ($field.Count -lt 4 -or -not (Test-ParcelFields $field[0] $field[1] $field[2] $field[3])) { continue }
-        $request = New-ParcelRequest $field[0] $field[1] $field[2] $field[3]
-        if (Test-DuplicateKey $request.Key) { continue }
-        Complete-RowAddition (Add-ListRow @($field[0].ToUpper(), $field[1].ToUpper(), $field[2], $field[3], '') $request)
-        [Windows.Forms.Application]::DoEvents()
-    }
-}
-
 function Remove-SelectedRows {
     <#
     .SYNOPSIS

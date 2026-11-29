@@ -1,40 +1,18 @@
 ﻿<#
 .SYNOPSIS
-    Small file-system helpers: PDF record, parcel drawing, internet shortcuts and folders.
+    Small file-system helpers: saving downloaded bytes, internet shortcuts and folders.
 #>
 
-function Save-Binary([string]$Url, [string]$Path, [byte[]]$Signature) {
+function Save-Bytes($Bytes, [string]$Path) {
     <#
     .SYNOPSIS
-        Downloads a file and saves it only when it starts with the expected signature bytes.
+        Writes downloaded bytes to a file.
     .OUTPUTS
-        System.Boolean. False on any failure or when the content is not the expected type.
+        System.Boolean. False when there was nothing to write (the download failed).
     #>
-    try {
-        $bytes = Get-Web $Url
-        if ($bytes.Length -le $Signature.Length) { return $false }
-        for ($i = 0; $i -lt $Signature.Length; $i++) { if ($bytes[$i] -ne $Signature[$i]) { return $false } }
-        [IO.File]::WriteAllBytes($Path, $bytes)
-        $true
-    } catch {
-        $false
-    }
-}
-
-function Save-Pdf($Prop, [string]$Path) {
-    <#
-    .SYNOPSIS
-        Saves the PDF record of a property. True only when the response really is a PDF.
-    #>
-    Save-Binary (Get-PdfUrl $Prop) $Path ([Text.Encoding]::ASCII.GetBytes('%PDF'))
-}
-
-function Save-Croquis($Prop, [string]$Path) {
-    <#
-    .SYNOPSIS
-        Saves the parcel drawing of a property. True only when the response really is a PNG.
-    #>
-    Save-Binary (Get-CroquisUrl $Prop) $Path ([byte[]](0x89, 0x50, 0x4E, 0x47))
+    if (-not $Bytes) { return $false }
+    [IO.File]::WriteAllBytes($Path, $Bytes)
+    $true
 }
 
 function Write-InternetShortcut([string]$Path, [string]$Url) {

@@ -55,6 +55,19 @@ function New-ReferenceTab {
     $ui.addRC = New-UiControl Button 10 78 160 34 $tab
 }
 
+function New-HolderTab {
+    <#
+    .SYNOPSIS
+        Creates the holder tab: ID, masked support number, one owned reference and the search button.
+    #>
+    $ui = $script:ui; $tab = $ui.tabDNI
+    $ui.lNif = New-UiControl Label 10 12 200 22 $tab; $ui.lSup = New-UiControl Label 220 12 200 22 $tab; $ui.lOwn = New-UiControl Label 430 12 290 22 $tab
+    $ui.tNif = New-UiControl TextBox 10 38 200 28 $tab; $ui.tSup = New-UiControl TextBox 220 38 200 28 $tab; $ui.tOwn = New-UiControl TextBox 430 38 290 28 $tab
+    $ui.tNif.CharacterCasing = 'Upper'; $ui.tSup.CharacterCasing = 'Upper'; $ui.tSup.UseSystemPasswordChar = $true
+    $ui.tOwn.MaxLength = $script:Config.ReferenceLength; $ui.tOwn.CharacterCasing = 'Upper'
+    $ui.findDNI = New-UiControl Button 10 78 240 34 $tab
+}
+
 function New-ListSection {
     <#
     .SYNOPSIS
@@ -108,9 +121,11 @@ function New-MainWindow {
     New-LanguageSelector
     $ui.tabs = New-UiControl TabControl 15 45 735 150 $form
     $ui.tabPP = New-Object Windows.Forms.TabPage; $ui.tabRC = New-Object Windows.Forms.TabPage
-    $ui.tabs.TabPages.AddRange(@($ui.tabPP, $ui.tabRC))
+    $ui.tabDNI = New-Object Windows.Forms.TabPage
+    $ui.tabs.TabPages.AddRange(@($ui.tabPP, $ui.tabRC, $ui.tabDNI))
     New-ParcelTab
     New-ReferenceTab
+    New-HolderTab
     New-ListSection
     New-FooterSection
     Set-ControlAnchors
@@ -119,4 +134,5 @@ function New-MainWindow {
     Register-ActionEvents
     Set-UiLanguage
     Resize-ListColumns
+    $script:State.OnStatus = { param($message) Show-Status $message }
 }

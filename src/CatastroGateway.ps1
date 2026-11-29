@@ -163,6 +163,57 @@ function Find-Properties($Request) {
     }
 }
 
+function Get-RecordPdf($Prop) {
+    <#
+    .SYNOPSIS
+        Downloads the PDF record of a property, or returns $null. Never throws.
+    .DESCRIPTION
+        The Sede sometimes answers "no cartography available" instead of the PDF, even for parcels that have it. That
+        page is a confirmation form: posting it back with sinCartografia=1 asks for the record without the map. Both
+        the first request and that confirmation fail now and then, so the whole exchange is retried.
+    .OUTPUTS
+        System.Byte[] of the PDF.
+    #>
+    $url = Get-PdfUrl $Prop
+    $signature = [Text.Encoding]::ASCII.GetBytes('%PDF')
+    for ($attempt = 1; $attempt -le $script:Config.PdfAttempts; $attempt++) {
+        try {
+            $request = @{ Uri = $url; WebSession = (New-Object Microsoft.PowerShell.Commands.WebRequestSession); UserAgent = $script:Config.UserAgent; UseBasicParsing = $true; TimeoutSec = 60 }
+            $response = Invoke-WebRequest @request
+            $bytes = $response.RawContentStream.ToArray()
+            $form = Get-FormFields $response.Content
+            $confirmation = Get-ContentName 'sinCartografia'
+            if (-not (Test-Signature $bytes $signature) -and $form.Contains($confirmation)) {
+                $form[$confirmation] = '1'
+                $bytes = (Invoke-WebRequest @request -Method Post -Body $form -ContentType 'application/x-www-form-urlencoded').RawContentStream.ToArray()
+            }
+            if (Test-Signature $bytes $signature) { Write-Log "PDF $($Prop.RC): ok (attempt $attempt)"; return , $bytes }
+            Write-Log "PDF $($Prop.RC): attempt $attempt gave no PDF ($($bytes.Length) bytes)"
+        } catch { Write-Log "PDF $($Prop.RC): attempt $attempt failed: $($_.Exception.Message)" }
+        Start-Sleep -Seconds $script:Config.RetryDelaySeconds
+    }
+    Write-Log "PDF $($Prop.RC): GAVE UP after $($script:Config.PdfAttempts) attempts"
+}
+
+function Get-CroquisPng($Prop) {
+    <#
+    .SYNOPSIS
+        Downloads the parcel drawing image of a property, retrying like the PDF record, or returns $null. Never throws.
+    .OUTPUTS
+        System.Byte[] of the PNG.
+    #>
+    $signature = [byte[]](0x89, 0x50, 0x4E, 0x47)
+    for ($attempt = 1; $attempt -le $script:Config.PdfAttempts; $attempt++) {
+        try {
+            $bytes = Get-Web (Get-CroquisUrl $Prop)
+            if (Test-Signature $bytes $signature) { Write-Log "Croquis $($Prop.RC): ok (attempt $attempt)"; return , $bytes }
+            Write-Log "Croquis $($Prop.RC): attempt $attempt gave no image"
+        } catch { Write-Log "Croquis $($Prop.RC): attempt $attempt failed: $($_.Exception.Message)" }
+        Start-Sleep -Seconds $script:Config.RetryDelaySeconds
+    }
+    Write-Log "Croquis $($Prop.RC): GAVE UP after $($script:Config.PdfAttempts) attempts"
+}
+
 function Format-LookupError($Lookup, [hashtable]$Texts) {
     <#
     .SYNOPSIS

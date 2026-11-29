@@ -2,15 +2,16 @@
 .SYNOPSIS
     Bulk download of Spanish cadastral records (PDF record + Excel summary), Spanish and English UI.
 .DESCRIPTION
-    Talks only to the public Catastro services and needs nothing but Windows PowerShell 5.1.
-    The code lives in the src folder, one file per layer, loaded in dependency order below:
-    configuration, localization, domain rules, Catastro gateway, file output, download service, window.
+    Talks only to the Catastro services (public data, plus the holder's own data after a Sede login) and needs nothing
+    but Windows PowerShell 5.1. The code lives in the src folder, one file per layer, loaded in dependency order below:
+    configuration, log, localization, domain rules, Sede helpers, public gateway, Sede gateway, file output, download
+    service, window.
     Dot-source this file to load every function without opening the window.
 #>
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, System.IO.Compression
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-foreach ($module in 'Config', 'Localization', 'Domain', 'CatastroGateway', 'Xlsx', 'Files', 'Html', 'DownloadService', 'UiLayout', 'UiRows', 'UiBehavior', 'UiEvents') {
+foreach ($module in 'Config', 'Log', 'Localization', 'Domain', 'SedeListing', 'CatastroGateway', 'SedeGateway', 'Xlsx', 'Pdf', 'Files', 'Html', 'DownloadService', 'UiLayout', 'UiRows', 'UiHolder', 'UiTestMode', 'UiBehavior', 'UiEvents') {
     . (Join-Path $PSScriptRoot "src\$module.ps1")
 }
 

@@ -13,6 +13,7 @@ function Register-InputEvents {
     $ui.tProv.Add_SelectedIndexChanged({ Update-MunicipalityList }); $ui.tProv.Add_Leave({ Update-MunicipalityList })
     $ui.addPP.Add_Click({ Add-ParcelRow }); $ui.addRC.Add_Click({ Add-ReferenceRow })
     foreach ($field in $ui.tProv, $ui.tMun, $ui.tPol, $ui.tPar) { $field.Tag = $ui.addPP; $field.Add_KeyDown({ param($s, $e) Invoke-EnterKey $s $e }) }
+    $ui.findDNI.Add_Click({ [void](Search-Holder) })
     $ui.tRC.Tag = $ui.addRC; $ui.tRC.Add_KeyDown({ param($s, $e) Invoke-EnterKey $s $e })
 }
 

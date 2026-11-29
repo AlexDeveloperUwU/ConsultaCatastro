@@ -6,7 +6,20 @@
 $script:Texts = @{
     es = @{
         code = 'es'; title = 'Consulta Catastro - descarga de fichas'; lang = 'Idioma'
-        tabPP = 'Por parcela'; tabRC = 'Por referencia catastral'
+        tabPP = 'Por parcela'; tabRC = 'Por referencia catastral'; tabDNI = 'Mis propiedades (DNI)'
+        nif = 'DNI / NIE del titular'; support = 'Nº de soporte / IDESP'; ownRC = 'Una referencia catastral de la que seas titular'; find = 'Buscar mis propiedades'
+        errDNI = 'Rellena DNI/NIE, número de soporte y una referencia catastral de 20 caracteres.'
+        errCreds = 'La Sede no acepta ese DNI/NIE y número de soporte.'
+        errOwned = 'La Sede no reconoce esa referencia como tuya. Usa una de la que seas titular.'
+        holderDone = '{0} propiedades de {1} en la lista. Pulsa "Descargar fichas" para bajarlo todo.'
+        propertiesDir = 'Propiedades'; holderDir = 'Titular'; logFile = 'Registro.txt'; combinedFile = 'Catastro.pdf'; merging = 'Uniendo los PDF en Catastro.pdf...'
+        stepOpen = 'Paso 1/4: abriendo el acceso de la Sede'; stepCredentials = 'Paso 2/4: enviando DNI y número de soporte'
+        stepReference = 'Paso 3/4: enviando la referencia catastral'; stepListing = 'Paso 4/4: leyendo mis propiedades y el Excel oficial'
+        stepLookup = 'Consultando {0} en el servicio público...'; stepHolderFiles = 'Guardando los archivos del titular...'
+        holderExcelFile = 'Listado de inmuebles - {0}.xlsx'; holderCertFile = 'Certificado de todos los inmuebles - {0}.pdf'
+        recordFile = '{0} - Consulta descriptiva y gráfica.pdf'; croquisFile = '{0} - Croquis de la parcela.png'; croquisPdfFile = '{0} - Croquis de la parcela.pdf'
+        certFile = '{0} - Certificado descriptivo y gráfico.pdf'; pageFile = '{0} - Resumen.html'
+        errSedeDocs = 'Ficha obtenida, pero faltan documentos de la Sede'
         prov = 'Provincia'; mun = 'Municipio'; pol = 'Polígono'; par = 'Parcela'; rc = 'Referencia catastral (20 caracteres)'
         add = 'Añadir'; remove = 'Quitar seleccionada'; edit = 'Editar seleccionada'; folder = 'Guardar en:'; change = 'Cambiar...'
         download = 'Descargar fichas'; ready = 'Listo.'; list = 'Propiedades a descargar'
@@ -32,7 +45,7 @@ $script:Texts = @{
         dup = 'Esa propiedad ya está en la lista.'; copied = 'Copiado: {0}'; busyMsg = 'Hay una descarga en curso. Espera a que termine.'
         errFolder = 'No se puede usar esa carpeta. Elige otra con el botón "Cambiar...".'
         offline = 'Sin conexión con el Catastro: la descarga necesita internet.'
-        errNet = 'Error de conexión'; summary = 'Resumen.xlsx'; sheet = 'Catastro'; mapFile = 'Mapa catastral.url'; dataFile = 'Datos catastrales.url'
+        errNet = 'Error de conexión'; summary = 'Resumen.xlsx'; sheet = 'Catastro'; mapFile = '{0} - Mapa catastral.url'; dataFile = '{0} - Datos catastrales.url'
         RU = 'Rústico'; UR = 'Urbano'
         web = @{
             eyebrow = 'Consulta Catastro'; title = 'Resumen de propiedades'; generated = 'Generado el {0}'
@@ -49,19 +62,34 @@ $script:Texts = @{
             pdfTitle = 'Ficha PDF'; pdfSub = 'Consulta descriptiva y gráfica'
             mapTitle = 'Mapa catastral'; mapSub = 'Se abre en la Sede del Catastro'
             dataTitle = 'Datos catastrales'; dataSub = 'Verificar en la Sede del Catastro'
-            notCertified = 'Este documento no es una certificación catastral. Sus datos pueden verificarse en el acceso a datos catastrales no protegidos de la Sede Electrónica del Catastro.'
             locality = 'Localidad'; place = 'Paraje'; postal = 'Código postal'
             age = 'Antigüedad'; coords = 'Coordenadas (lat., long.)'
             googleTitle = 'Google Maps'; pointSub = 'Centro de la parcela'
             cropsTitle = 'Cultivos de la parcela'; cropName = 'Cultivo'; cropClass = 'Clase'; cropIntensity = 'Intensidad productiva'; cropArea = 'Superficie'
             buildsTitle = 'Construcciones'; buildUse = 'Uso'; buildType = 'Tipología'; buildWhere = 'Situación'; buildArea = 'Superficie'
             prev = 'Anterior'; next = 'Siguiente'
+            right = 'Derecho (titular)'; land = 'Valor del suelo'; building = 'Valor de la construcción'; cadastral = 'Valor catastral'
+            certTitle = 'Certificado descriptivo y gráfico'; certSub = 'Documento de la Sede, como titular'
+            drawingTitle = 'Croquis de la parcela (PDF)'; drawingSub = 'Documento de la Sede, como titular'
         }
-        headers = @('Provincia', 'Municipio', 'Polígono', 'Parcela', 'Referencia catastral', 'Tipo', 'Uso', 'Sup. construida (m²)', 'Sup. parcela (m²)', 'Dirección', 'Localidad', 'Paraje', 'Código postal', 'Ficha PDF', 'Estado')
+        headers = @('Provincia', 'Municipio', 'Polígono', 'Parcela', 'Referencia catastral', 'Tipo', 'Uso', 'Sup. construida (m²)', 'Sup. parcela (m²)', 'Dirección', 'Localidad', 'Paraje', 'Código postal', 'Derecho (titular)', 'Valor suelo (€)', 'Valor construcción (€)', 'Valor catastral (€)', 'Ficha PDF', 'Estado')
     }
     en = @{
         code = 'en'; title = 'Cadastre lookup - bulk record download'; lang = 'Language'
-        tabPP = 'By parcel'; tabRC = 'By cadastral reference'
+        tabPP = 'By parcel'; tabRC = 'By cadastral reference'; tabDNI = 'My properties (ID)'
+        nif = 'Holder ID (DNI / NIE)'; support = 'ID-card support number'; ownRC = 'One cadastral reference you own'; find = 'Find my properties'
+        errDNI = 'Fill in the ID, the support number and a 20-character cadastral reference.'
+        errCreds = 'The Sede does not accept that ID and support number.'
+        errOwned = 'The Sede does not recognise that reference as yours. Use one you own.'
+        holderDone = '{0} properties of {1} in the list. Click "Download records" to get everything.'
+        propertiesDir = 'Properties'; holderDir = 'Holder'; logFile = 'Log.txt'; combinedFile = 'Catastro.pdf'; merging = 'Merging the PDFs into Catastro.pdf...'
+        stepOpen = 'Step 1/4: opening the Sede access page'; stepCredentials = 'Step 2/4: sending ID and support number'
+        stepReference = 'Step 3/4: sending the owned reference'; stepListing = 'Step 4/4: reading my properties and the official Excel'
+        stepLookup = 'Looking up {0} in the public service...'; stepHolderFiles = 'Saving the holder files...'
+        holderExcelFile = 'Property list - {0}.xlsx'; holderCertFile = 'Certificate of all properties - {0}.pdf'
+        recordFile = '{0} - Descriptive and graphic query.pdf'; croquisFile = '{0} - Parcel drawing.png'; croquisPdfFile = '{0} - Parcel drawing.pdf'
+        certFile = '{0} - Descriptive and graphic certificate.pdf'; pageFile = '{0} - Summary.html'
+        errSedeDocs = 'Record obtained, but some Sede documents are missing'
         prov = 'Province'; mun = 'Municipality'; pol = 'Polygon'; par = 'Parcel'; rc = 'Cadastral reference (20 characters)'
         add = 'Add'; remove = 'Remove selected'; edit = 'Edit selected'; folder = 'Save to:'; change = 'Change...'
         download = 'Download records'; ready = 'Ready.'; list = 'Properties to download'
@@ -87,7 +115,7 @@ $script:Texts = @{
         dup = 'That property is already in the list.'; copied = 'Copied: {0}'; busyMsg = 'A download is in progress. Please wait until it finishes.'
         errFolder = 'That folder cannot be used. Choose another one with the "Change..." button.'
         offline = 'No connection to the Cadastre: downloading needs internet.'
-        errNet = 'Connection error'; summary = 'Summary.xlsx'; sheet = 'Cadastre'; mapFile = 'Cadastral map.url'; dataFile = 'Cadastral data.url'
+        errNet = 'Connection error'; summary = 'Summary.xlsx'; sheet = 'Cadastre'; mapFile = '{0} - Cadastral map.url'; dataFile = '{0} - Cadastral data.url'
         RU = 'Rural'; UR = 'Urban'
         web = @{
             eyebrow = 'Cadastre lookup'; title = 'Property summary'; generated = 'Generated on {0}'
@@ -104,15 +132,17 @@ $script:Texts = @{
             pdfTitle = 'PDF record'; pdfSub = 'Descriptive and graphic query'
             mapTitle = 'Cadastral map'; mapSub = 'Opens on the Catastro website'
             dataTitle = 'Cadastral data'; dataSub = 'Verify on the Catastro website'
-            notCertified = 'This document is not a cadastral certification. Its data can be verified through the access to unprotected cadastral data of the Sede Electronica del Catastro.'
             locality = 'Locality'; place = 'Place name'; postal = 'Postal code'
             age = 'Year built'; coords = 'Coordinates (lat., long.)'
             googleTitle = 'Google Maps'; pointSub = 'Centre of the parcel'
             cropsTitle = 'Parcel crops'; cropName = 'Crop'; cropClass = 'Class'; cropIntensity = 'Productive intensity'; cropArea = 'Area'
             buildsTitle = 'Constructions'; buildUse = 'Use'; buildType = 'Type'; buildWhere = 'Location'; buildArea = 'Area'
             prev = 'Previous'; next = 'Next'
+            right = 'Right (holder)'; land = 'Land value'; building = 'Construction value'; cadastral = 'Cadastral value'
+            certTitle = 'Descriptive and graphic certificate'; certSub = 'Sede document, as holder'
+            drawingTitle = 'Parcel drawing (PDF)'; drawingSub = 'Sede document, as holder'
         }
-        headers = @('Province', 'Municipality', 'Polygon', 'Parcel', 'Cadastral reference', 'Type', 'Use', 'Built area (m²)', 'Plot area (m²)', 'Address', 'Locality', 'Place name', 'Postal code', 'PDF record', 'Status')
+        headers = @('Province', 'Municipality', 'Polygon', 'Parcel', 'Cadastral reference', 'Type', 'Use', 'Built area (m²)', 'Plot area (m²)', 'Address', 'Locality', 'Place name', 'Postal code', 'Right (holder)', 'Land value (€)', 'Construction value (€)', 'Cadastral value (€)', 'PDF record', 'Status')
     }
 }
 

@@ -4,6 +4,37 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-11-29
+
+### Added
+
+- "My properties (ID)" tab: log in to the Sede Electrónica with your ID, ID-card support number and one owned reference, and add all your properties to the list. The session stays in memory and the support number is never stored or logged.
+- When a holder is logged in, the download also saves, inside the same results folder, the official Sede Excel and the certificate of all properties (`Holder` folder), and for each property its parcel drawing PDF and its descriptive and graphic certificate.
+- The summary spreadsheet and the property pages show the right of ownership and the land, construction and cadastral values of the holder's properties; the pages link the two new PDFs.
+- `Catastro.pdf` in the results folder: every document merged in list order, always using the most complete one for each case. Logged in as holder: the certificate of all properties first, then each property's certificate (its PDF record when the certificate is missing or the property is not the holder's). Not logged in: each property's PDF record. The merger is built into the app (`src/PdfMerger.cs`, compiled on first use), so nothing needs installing.
+- A debug log (`ConsultaCatastro.log`) with one line per step and request, without credentials; a copy of each query goes into its results folder as `Registro.txt` / `Log.txt`.
+- The status line shows the current step during the holder search and download.
+- Developer shortcut: Ctrl+T on the "My properties" tab fills the tab from a `holder;ID;support;reference` line of `test-properties.local.txt` and runs the search and download.
+
+### Changed
+
+- Every property folder now lives inside a `Properties` folder (`Propiedades` in Spanish), next to `Holder` (`Titular`), so the results folder stays tidy in every mode.
+- Every file name now says what it is and which property or holder it belongs to, for example `<reference> - Descriptive and graphic query.pdf` and `Property list - <ID>.xlsx`, so files stay identifiable outside their folder.
+- The summary spreadsheet has four more columns (right, land value, construction value, cadastral value), empty for properties that are not the holder's.
+- Ctrl+T loads the local parcel list only outside the "My properties" tab.
+- The README explains how to download the app: the release zip or *Code > Download ZIP*, extracted completely.
+- Releases now ship a ready-made `ConsultaCatastro-v<version>.zip` with the app, the README and the changelog.
+- Every script now starts with a UTF-8 BOM, so accents are read correctly by Windows PowerShell 5.1, and `.bat` files are stored with Windows line endings in the zip.
+
+### Removed
+
+- The "not a cadastral certification" notice at the bottom of the property pages.
+
+### Fixed
+
+- PDF records were sometimes missing ("Sin PDF") because the Sede answered "no cartography available" intermittently. The app now confirms that page and retries.
+- The parcel drawing image is retried the same way.
+
 ## [1.1.2] - 2026-11-14
 
 ### Added

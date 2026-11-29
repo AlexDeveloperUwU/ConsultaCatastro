@@ -11,22 +11,41 @@ function Format-Area($Value) {
     if ($Value) { "$Value m$([char]0x00B2)" } else { '-' }
 }
 
-function New-PropertyRecord($Prop, [bool]$HasPdf, [bool]$HasCroquis, [hashtable]$Texts) {
+function Format-Euro([string]$Number) {
+    <#
+    .SYNOPSIS
+        Formats an invariant number (4560.82) as euros in Spanish style (4.560,82 €), or a dash when there is none.
+    #>
+    if (-not $Number) { return '-' }
+    $value = [decimal]::Parse($Number, [Globalization.CultureInfo]::InvariantCulture)
+    '{0} {1}' -f $value.ToString('N2', [Globalization.CultureInfo]::GetCultureInfo('es-ES')), [char]0x20AC
+}
+
+function New-PropertyRecord($Prop, [bool]$HasPdf, [bool]$HasCroquis, [hashtable]$Texts, $Documents = $null) {
     <#
     .SYNOPSIS
         Builds the data record the report pages show for a property.
+    .PARAMETER Documents
+        Outcome of the holder documents (Croquis and Certificate flags), or $null for properties that are not the holder's.
     .NOTES
         Paths are relative to the results folder; the property page rewrites the ones it needs.
     #>
-    $folder = $Prop.RC
+    $folder = "$($Texts.propertiesDir)/$($Prop.RC)"
     $polpar = if ($Prop.Pol -and $Prop.Par) { "$($Prop.Pol) / $($Prop.Par)" } else { '-' }
     $points = Get-MapPointUrls $Prop
+    $sede = $Prop.Sede
     @{
+        right = [string]$sede.Right; land = $(if ($sede) { Format-Euro $sede.Land } else { '' }); building = $(if ($sede) { Format-Euro $sede.Building } else { '' })
+        cadastral = $(if ($sede) { Format-Euro $sede.Cadastral } else { '' })
+        hasDrawingPdf = [bool]($Documents -and $Documents.Croquis); drawingPdfFile = (ConvertTo-Href (Get-FileName $Texts.croquisPdfFile $Prop.RC))
+        hasCertificate = [bool]($Documents -and $Documents.Certificate); certificateFile = (ConvertTo-Href (Get-FileName $Texts.certFile $Prop.RC))
+        croquisFile = (ConvertTo-Href (Get-FileName $Texts.croquisFile $Prop.RC))
         rc = $Prop.RC; province = $Prop.Prov; municipality = $Prop.Mun; polygon = $Prop.Pol; parcel = $Prop.Par; polpar = $polpar
         type = $(if ($Prop.Type) { $Texts[$Prop.Type] } else { '' }); typeCode = $Prop.Type; use = $Prop.Use
         built = (Format-Area $Prop.Built); plot = (Format-Area $Prop.Plot); address = $Prop.Addr
         hasPdf = $HasPdf; hasCroquis = $HasCroquis; error = ''
-        href = "$folder/Consulta.html"; pdfHref = "$folder/$($Prop.RC).pdf"; pdfFile = "$($Prop.RC).pdf"
+        href = (ConvertTo-Href "$folder/$(Get-FileName $Texts.pageFile $Prop.RC)")
+        pdfHref = (ConvertTo-Href "$folder/$(Get-FileName $Texts.recordFile $Prop.RC)"); pdfFile = (ConvertTo-Href (Get-FileName $Texts.recordFile $Prop.RC))
         mapUrl = (Get-MapUrl $Prop); dataUrl = (Get-DataUrl $Prop)
         locality = $Prop.Locality; place = $Prop.Place; postal = $Prop.Postal
         age = $Prop.Age; crops = @($Prop.Crops); builds = @($Prop.Builds)
@@ -44,6 +63,7 @@ function New-ErrorRecord($Source, [string]$Message) {
         rc = $Source.RC; province = $Source.Prov; municipality = $Source.Mun; polygon = $Source.Pol; parcel = $Source.Par; polpar = $polpar
         type = ''; typeCode = ''; use = ''; built = '-'; plot = '-'; address = ''
         hasPdf = $false; hasCroquis = $false; error = $Message
+        right = ''; land = ''; building = ''; cadastral = ''; hasDrawingPdf = $false; drawingPdfFile = ''; hasCertificate = $false; certificateFile = ''; croquisFile = ''
         href = ''; pdfHref = ''; pdfFile = ''; mapUrl = ''; dataUrl = ''
         locality = ''; place = ''; postal = ''; age = ''; crops = @(); builds = @()
         lat = ''; lon = ''; googleUrl = ''
@@ -76,7 +96,7 @@ function Get-PropertyPageHead($Record, [string]$Previous, [string]$Next) {
         Builds the preload and prefetch hints of a property page: its drawing, and the neighbouring pages.
     #>
     $lines = New-Object Collections.Generic.List[string]
-    if ($Record.hasCroquis) { $lines.Add('<link rel="preload" as="image" href="Croquis.png">') }
+    if ($Record.hasCroquis) { $lines.Add("<link rel=`"preload`" as=`"image`" href=`"$($Record.croquisFile)`">") }
     foreach ($href in $Previous, $Next) { if ($href) { $lines.Add("<link rel=`"prefetch`" href=`"$href`">") } }
     $lines -join "`n"
 }
@@ -84,7 +104,7 @@ function Get-PropertyPageHead($Record, [string]$Previous, [string]$Next) {
 function Write-ReportPages($Records, [string]$ResultsDir, [hashtable]$Texts) {
     <#
     .SYNOPSIS
-        Writes Catastro.html at the root and a Consulta.html inside the folder of every resolved property.
+        Writes Catastro.html at the root and a summary page inside the folder of every resolved property (under the properties folder).
     .PARAMETER Records
         Records made by New-PropertyRecord and New-ErrorRecord, in download order.
     #>
@@ -92,9 +112,9 @@ function Write-ReportPages($Records, [string]$ResultsDir, [hashtable]$Texts) {
     Write-HtmlPage 'Catastro.html' (Join-Path $ResultsDir 'Catastro.html') @{ t = $Texts.web; lang = $Texts.code; generated = $generated; records = @($Records) }
     $pages = @($Records | Where-Object { $_.href })
     for ($i = 0; $i -lt $pages.Count; $i++) {
-        $previous = if ($i -gt 0) { "../$($pages[$i - 1].href)" } else { '' }
-        $next = if ($i -lt $pages.Count - 1) { "../$($pages[$i + 1].href)" } else { '' }
-        $path = Join-Path (Join-Path $ResultsDir $pages[$i].rc) 'Consulta.html'
+        $previous = if ($i -gt 0) { "../../$($pages[$i - 1].href)" } else { '' }
+        $next = if ($i -lt $pages.Count - 1) { "../../$($pages[$i + 1].href)" } else { '' }
+        $path = Join-Path (Join-Path (Join-Path $ResultsDir $Texts.propertiesDir) $pages[$i].rc) (Get-FileName $Texts.pageFile $pages[$i].rc)
         $data = @{ t = $Texts.web; lang = $Texts.code; record = $pages[$i]; prev = $previous; next = $next }
         Write-HtmlPage 'Consulta.html' $path $data (Get-PropertyPageHead $pages[$i] $previous $next)
     }

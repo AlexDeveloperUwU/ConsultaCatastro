@@ -2,3 +2,5 @@
 Catastro_*/
 *.pdf
 *.xlsx
+*.har
+*.log

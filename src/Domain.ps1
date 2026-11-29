@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Pure rules: input validation, request keys and Sede URL builders. No I/O.
+    Pure rules: input validation, request keys, file names and Sede URL builders. No I/O.
 #>
 
 function Remove-Accents([string]$Text) {
@@ -46,6 +46,32 @@ function New-ReferenceRequest([string]$Reference) {
         Creates a by-cadastral-reference request.
     #>
     @{ RC = $Reference; Key = $Reference }
+}
+
+function Test-Signature([byte[]]$Bytes, [byte[]]$Signature) {
+    <#
+    .SYNOPSIS
+        True when the bytes start with the signature (a file-type marker such as %PDF) and hold something after it.
+    #>
+    if ($Bytes.Length -le $Signature.Length) { return $false }
+    for ($i = 0; $i -lt $Signature.Length; $i++) { if ($Bytes[$i] -ne $Signature[$i]) { return $false } }
+    $true
+}
+
+function Get-FileName([string]$Template, [string]$Name) {
+    <#
+    .SYNOPSIS
+        Fills a file-name template of the text table ("{0} - Croquis.png") with a cadastral reference or an ID.
+    #>
+    $Template.Replace('{0}', $Name)
+}
+
+function ConvertTo-Href([string]$Path) {
+    <#
+    .SYNOPSIS
+        Makes a relative file path safe to use as a link in the HTML pages (spaces, percent and hash signs).
+    #>
+    $Path.Replace('%', '%25').Replace('#', '%23').Replace(' ', '%20')
 }
 
 function Get-MapUrl($Prop) {
