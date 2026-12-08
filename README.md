@@ -24,6 +24,15 @@ The app is several files that work together, so do not copy them one by one. Get
 
 Then extract the zip completely (right-click > *Extract all*) into a normal folder; do not run it from inside the zip. Keep everything together, as extracted.
 
+### Step-by-step tutorial
+1. Open the [latest release](https://github.com/AlexDeveloperUwU/ConsultaCatastro/releases/latest), expand **Assets** at the bottom and click `ConsultaCatastro-v<version>.zip` (not "Source code"). Your browser downloads it.
+
+   ![Release assets with the zip to download](assets/tutorial/1-download.png)
+2. Open your Downloads folder, right-click the zip, choose **Extract all...** and then **Extract**. Open the extracted `ConsultaCatastro` folder, which holds `ConsultaCatastro.bat`, `ConsultaCatastro.ps1` and `src`. You can move it anywhere (e.g. `Documents`), but keep everything in it together.
+3. Double-click `ConsultaCatastro.bat`. A console may flash for a moment; then the window opens. If Windows SmartScreen says "Windows protected your PC", click **More info > Run anyway**.
+
+   ![The app window right after opening it](assets/tutorial/3-app.png)
+
 ### Use
 1. Double-click `ConsultaCatastro.bat`.
 2. Pick the language (top right). It follows your Windows language by default.
@@ -98,6 +107,15 @@ La aplicación son varios archivos que funcionan juntos, así que no los copies 
 - O pulsa **Code > Download ZIP** en la página del repositorio.
 
 Después extrae el zip por completo (clic derecho > *Extraer todo*) en una carpeta normal; no lo ejecutes desde dentro del zip. Mantén todo junto, tal como se extrae.
+
+### Tutorial paso a paso
+1. Abre la [última versión publicada](https://github.com/AlexDeveloperUwU/ConsultaCatastro/releases/latest), despliega **Assets** al final de la página y pulsa `ConsultaCatastro-v<versión>.zip` (no "Source code"). El navegador lo descarga.
+
+   ![Archivos de la versión con el zip a descargar](assets/tutorial/1-download.png)
+2. Abre la carpeta Descargas, haz clic derecho en el zip, elige **Extraer todo...** y luego **Extraer**. Abre la carpeta `ConsultaCatastro` extraída, que contiene `ConsultaCatastro.bat`, `ConsultaCatastro.ps1` y `src`. Puedes moverla donde quieras (p. ej. `Documentos`), pero mantén todo junto.
+3. Haz doble clic en `ConsultaCatastro.bat`. Puede aparecer una consola un instante; después se abre la ventana. Si Windows SmartScreen dice "Windows protegió su PC", pulsa **Más información > Ejecutar de todas formas**.
+
+   ![La aplicación nada más abrirla](assets/tutorial/3-app.png)
 
 ### Uso
 1. Haz doble clic en `ConsultaCatastro.bat`.
