@@ -4,3 +4,4 @@ Catastro_*/
 *.xlsx
 *.har
 *.log
+dist/
